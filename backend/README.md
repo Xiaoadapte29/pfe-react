@@ -1,109 +1,96 @@
-# Spring Boot REST API suggested backend architecture
+# Amanah Care Connect — Backend
 
-This document outlines the Spring Boot backend REST API configuration to match the Amanah platform.
+Spring Boot 3.3 / Java 21 / PostgreSQL backend for the Amanah Care Connect
+PFE project. Mirrors 1:1 the REST surface called from the frontend service
+layer (`src/services/*.service.ts`).
 
-## Maven Dependency configuration (pom.xml)
-Ensure the following starters are configured inside your `pom.xml`:
-- `spring-boot-starter-web`: Exposes REST endpoints.
-- `spring-boot-starter-data-jpa`: Connection and ORM layer.
-- `mysql-connector-j`: MySQL JDBC driver.
-- `spring-boot-starter-security`: Secures endpoints and manages roles.
-- `jjwt-api` / `jjwt-impl`: JWT token creation and parsing.
-- `lombok`: Boilerplate reduction.
+## Run locally
 
----
+```bash
+# 1. Create the database
+createdb amanah
 
-## Directory Packages layout
-```
-src/main/java/ma/amanah/care/
-  ├── config/             # Spring Security, CORS, JWT authentication filters
-  ├── controller/         # REST APIs mapping endpoints
-  ├── model/              # JPA Database entity models
-  ├── repository/         # Spring Data JPA repositories interfacing with SQL
-  ├── service/            # Business validation logic, notification triggers
-  └── dto/                # Request & Response Data Transfer Objects
+# 2. Provide secrets
+export DB_USER=amanah DB_PASSWORD=amanah
+export JWT_SECRET=$(openssl rand -hex 32)
+
+# 3. Boot
+./mvnw spring-boot:run
 ```
 
----
+The API listens on `http://localhost:8080/api`.
 
-## Controllers & Endpoint Definitions
+## Frontend ↔ backend toggle
 
-### 1. Authentication Controller (`AuthController`)
-Matches credentials and issues JWT tokens based on roles.
-- **POST** `/api/auth/register` : User sign-up (accepts name, email, password, role, profile details).
-- **POST** `/api/auth/login` : Authenticates user, signs JWT with claims: `{ role: USER_ROLE, sub: email }`.
+In `frontend/.env.local`:
 
-### 2. Aidant Controller (`AidantController`)
-- **GET** `/api/aidants` : Search directory (paged, filterable by specialty or city).
-- **GET** `/api/aidants/{id}` : Public profile details with specialties list.
-- **PUT** `/api/aidants/{id}/availability` : Caregiver saves available dates.
-- **PUT** `/api/aidants/demandes/{id}/status` : Accept/refuse request (`ACCEPTE`, `REFUSE`, `TERMINE`).
-
-### 3. Document Controller (`DocumentController`)
-- **POST** `/api/aidants/{id}/documents` : Caregiver uploads diploma/CIN PDF. Status starts as `EN_ATTENTE`.
-
-### 4. Admin Controller (`AdminController`)
-- **GET** `/api/admin/documents/pending` : List verification requests.
-- **PUT** `/api/admin/documents/{id}/verify` : Admin validation (`VALIDE` / `REJETE` with reason).
-- **PUT** `/api/admin/users/{id}/suspend` : Suspend or lock fraudulent accounts.
-- **GET** `/api/admin/statistics` : Aggregates platform statistics for dashboard graphs.
-
-### 5. Avis Controller (`AvisController`)
-- **POST** `/api/avis` : Post a rating review.
-- **DELETE** `/api/admin/avis/{id}` : Moderate or delete reviews.
-
----
-
-## Core JPA Entity Schemas (Java Example)
-
-### User Entity
-```java
-@Entity
-@Table(name = "users")
-@Data
-public class User {
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id;
-    
-    @Column(nullable = false)
-    private String name;
-    
-    @Column(nullable = false, unique = true)
-    private String email;
-    
-    @Column(nullable = false)
-    private String password;
-    
-    private String phone;
-    private String address;
-    private String avatar;
-    
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role; // ADMIN, AIDANT, FAMILLE, BENEFICIAIRE
-}
+```
+VITE_API_URL=http://localhost:8080/api
+VITE_USE_MOCK_API=false
 ```
 
-### Aidant Entity
-```java
-@Entity
-@Table(name = "aidants")
-@Data
-public class Aidant {
-    @Id
-    private String id;
-    
-    @OneToOne
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-    
-    private String bio;
-    private int hourlyRate;
-    private int experienceYears;
-    private boolean isVerified;
-    private double rating;
-    private int reviewsCount;
-    private String city;
-}
+## Package layout
+
 ```
+ma.amanah.care
+├── AmanahCareConnectApplication.java
+├── config/        — SecurityConfig, JwtConfig, WebConfig
+├── controller/    — REST endpoints (mapped 1:1 to frontend services)
+├── dto/           — request/response records
+├── entity/        — JPA entities (UML-aligned)
+├── repository/    — Spring Data JPA
+├── service/       — business logic interfaces (+ impls)
+└── security/      — JWT filter, UserDetailsService
+```
+
+## Entities & relationships
+
+| Entity         | Notes                                                              |
+|----------------|--------------------------------------------------------------------|
+| `User`         | Base account: id, name, email, passwordHash, role, suspended       |
+| `Aidant`       | `@OneToOne @MapsId` on `User`. statutValidation, noteMoyenne, docs |
+| `Beneficiaire` | `@OneToOne @MapsId` on `User`. notesMedicales, profileType         |
+| `Famille`      | `@OneToOne @MapsId` on `User`. relation, beneficiaire (FK)         |
+| `Demande`      | createdBy → User, aidant → Aidant, status, schedule, price         |
+| `Intervention` | `@OneToOne` Demande, startedAt/endedAt, report                     |
+| `Avis`         | aidant + author + note 1..5 → recomputes Aidant.noteMoyenne        |
+| `Document`     | owner → User, type (CIN/DIPLOME), url, uploadedAt                  |
+| `Notification` | recipient → User, type, title, message, read, link                 |
+
+## REST endpoints (called by the frontend)
+
+```
+POST   /auth/signup
+POST   /auth/login
+POST   /auth/logout
+GET    /auth/me
+
+GET    /aidants?all=true|false
+GET    /aidants/{id}
+PATCH  /aidants/{id}
+POST   /aidants/{id}/validate     [ADMIN]
+POST   /aidants/{id}/reject       [ADMIN]
+POST   /aidants/{id}/suspend      [ADMIN]
+
+GET    /demandes
+POST   /demandes
+POST   /demandes/{id}/accept | refuse | complete | cancel
+PATCH  /demandes/{id}/status
+
+POST   /avis
+GET    /avis/aidant/{id}
+
+POST   /documents/upload
+GET    /documents/user/{userId}
+
+GET    /notifications
+POST   /notifications/{id}/read
+```
+
+## TODO before production
+
+- Implement service classes (interfaces are stubbed).
+- Add JWT filter under `security/` (config has a TODO marker).
+- Wire BCryptPasswordEncoder in `AuthServiceImpl#signup`.
+- Add Flyway/Liquibase migrations (or remove `ddl-auto=update`).
+- Configure S3 / MinIO for `DocumentService.store`.
