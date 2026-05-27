@@ -261,8 +261,53 @@ function SignupPage() {
                         />
                       </div>
                     </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                        Zone d'intervention
+                      </label>
+                      <div className="relative">
+                        <MapPin className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          value={zoneIntervention}
+                          onChange={(e) => setZoneIntervention(e.target.value)}
+                          required
+                          placeholder="Casablanca, Mohammedia..."
+                          className="w-full rounded-xl border border-border bg-surface pl-11 pr-4 py-3.5 text-sm text-foreground outline-none focus:border-primary"
+                        />
+                      </div>
+                    </div>
+                    <div className="sm:col-span-2">
+                      <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                        Présentation
+                      </label>
+                      <div className="relative">
+                        <FileText className="pointer-events-none absolute left-4 top-4 h-4 w-4 text-muted-foreground" />
+                        <textarea
+                          value={description}
+                          onChange={(e) => setDescription(e.target.value)}
+                          rows={3}
+                          placeholder="Quelques mots sur votre expérience et votre approche..."
+                          className="w-full rounded-xl border border-border bg-surface pl-11 pr-4 py-3.5 text-sm text-foreground outline-none focus:border-primary"
+                        />
+                      </div>
+                    </div>
+                    <label className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-foreground">
+                      <input
+                        type="checkbox"
+                        checked={disponibilite}
+                        onChange={(e) => setDisponibilite(e.target.checked)}
+                        className="h-4 w-4 rounded border-border accent-[oklch(0.78_0.18_142)]"
+                      />
+                      Je suis disponible pour de nouvelles missions
+                    </label>
+                    <FileField label="Carte d'identité (CIN)" value={cinUrl} onChange={setCinUrl} required />
+                    <FileField label="Diplôme / certification" value={diplomeUrl} onChange={setDiplomeUrl} required />
+                    <p className="sm:col-span-2 text-[11px] text-muted-foreground">
+                      Votre profil restera <strong>en attente</strong> jusqu'à validation par l'administrateur AMANAH.
+                    </p>
                   </div>
                 )}
+
 
 
                 <label className="flex items-start gap-3 text-xs text-muted-foreground">
