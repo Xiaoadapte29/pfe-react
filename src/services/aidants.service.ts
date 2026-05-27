@@ -21,10 +21,13 @@ function notify() {
 export type { AidantRegisterInput };
 
 export const aidantsService = {
+  /** Full list — includes EN_ATTENTE / REFUSE. Admin-facing. */
   list(): Promise<Aidant[]> {
-    return USE_MOCK_API ? mockAidants.list() : api.get<Aidant[]>("/aidants");
+    return USE_MOCK_API
+      ? mockAidants.list(false)
+      : api.get<Aidant[]>("/aidants?all=true");
   },
-  /** Public list — only validated aidants. */
+  /** Public list — only validated aidants. Used by /aidants page. */
   async listPublic(): Promise<Aidant[]> {
     const all = await aidantsService.list();
     return all.filter((a) => (a.statutValidation ?? "EN_ATTENTE") === "VALIDE");
@@ -33,6 +36,14 @@ export const aidantsService = {
   async listPending(): Promise<Aidant[]> {
     const all = await aidantsService.list();
     return all.filter((a) => (a.statutValidation ?? "EN_ATTENTE") === "EN_ATTENTE");
+  },
+  /** Admin action — reject application with optional reason. */
+  async reject(id: string, reason?: string): Promise<Aidant> {
+    const updated = USE_MOCK_API
+      ? await mockAidants.update(id, { statutValidation: "REFUSE", refusalReason: reason })
+      : await api.post<Aidant>(`/aidants/${id}/reject`, { reason });
+    notify();
+    return updated;
   },
   get(id: string): Promise<Aidant> {
     return USE_MOCK_API
