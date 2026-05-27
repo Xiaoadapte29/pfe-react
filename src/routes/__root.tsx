@@ -71,6 +71,7 @@ function RootComponent() {
   return (
     <AuthProvider>
       <Outlet />
+      <ChatbotWidget />
       <Toaster />
     </AuthProvider>
   );
