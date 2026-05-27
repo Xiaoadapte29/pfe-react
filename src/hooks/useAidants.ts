@@ -3,14 +3,13 @@ import { aidantsService } from "@/services/aidants.service";
 import type { Aidant } from "@/types/models";
 
 /**
- * Loads the aidants list from the API and keeps it in sync with:
- *  - explicit refresh() calls,
- *  - service-level notifications (e.g. after register),
- *  - tab visibility / window focus (so a user coming back to /aidants
- *    immediately sees the latest server state, including a freshly
- *    signed-up aidant).
+ * Loads aidants and keeps them in sync with service notifications,
+ * focus and visibility events.
+ *
+ * @param scope "public" (default — validated only), "pending" (admin),
+ *              or "all" (admin overview)
  */
-export function useAidants() {
+export function useAidants(scope: "public" | "pending" | "all" = "public") {
   const [data, setData] = useState<Aidant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<unknown>(null);
@@ -18,7 +17,12 @@ export function useAidants() {
   const refresh = useCallback(async () => {
     try {
       setLoading(true);
-      const list = await aidantsService.list();
+      const list =
+        scope === "pending"
+          ? await aidantsService.listPending()
+          : scope === "all"
+            ? await aidantsService.list()
+            : await aidantsService.listPublic();
       setData(list);
       setError(null);
     } catch (e) {
@@ -26,7 +30,7 @@ export function useAidants() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [scope]);
 
   useEffect(() => {
     refresh();
