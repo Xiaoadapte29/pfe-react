@@ -56,6 +56,8 @@ function SignupPage() {
   const [zoneIntervention, setZoneIntervention] = useState("");
   const [disponibilite, setDisponibilite] = useState(true);
   const [description, setDescription] = useState("");
+  const [cinUrl, setCinUrl] = useState("");
+  const [diplomeUrl, setDiplomeUrl] = useState("");
   // Bénéficiaire / Famille
   const [notesMedicales, setNotesMedicales] = useState("");
   const [relation, setRelation] = useState("");
