@@ -56,7 +56,7 @@ function AidantsPage() {
   const [spec, setSpec] = useState("Tous");
   const [q, setQ] = useState("");
   const [onlyAvail, setOnlyAvail] = useState(false);
-  const { data: registered } = useAidants();
+  const { data: registered } = useAidants("public");
 
   const all = useMemo<AidantCard[]>(() => [...registered, ...AIDANTS], [registered]);
 
