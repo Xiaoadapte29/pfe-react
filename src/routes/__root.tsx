@@ -1,6 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth";
 import { Toaster } from "@/components/ui/sonner";
+import { ChatbotWidget } from "@/components/site/ChatbotWidget";
 
 import appCss from "../styles.css?url";
 
