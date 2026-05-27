@@ -57,6 +57,15 @@ export const aidantsService = {
       ? await mockAidants.register(input)
       : await api.post<Aidant>("/aidants", input);
     notify();
+    // Notify admins that a new aidant needs validation.
+    notificationsService.push({
+      userId: "*",
+      audience: "admin",
+      type: "SYSTEM",
+      title: "Nouvel aidant à valider",
+      message: `${created.name} a soumis sa candidature.`,
+      link: "/dashboard/admin",
+    });
     return created;
   },
   async update(id: string, patch: Partial<Aidant>): Promise<Aidant> {
@@ -71,6 +80,13 @@ export const aidantsService = {
       ? await mockAidants.validate(id)
       : await api.post<Aidant>(`/aidants/${id}/validate`);
     notify();
+    notificationsService.push({
+      userId: id,
+      type: "AIDANT_VALIDE",
+      title: "Profil validé 🎉",
+      message: "Votre profil aidant est désormais visible publiquement.",
+      link: "/dashboard/aidant",
+    });
     return updated;
   },
   async suspend(id: string): Promise<Aidant> {
@@ -78,6 +94,12 @@ export const aidantsService = {
       ? await mockAidants.suspend(id)
       : await api.post<Aidant>(`/aidants/${id}/suspend`);
     notify();
+    notificationsService.push({
+      userId: id,
+      type: "AIDANT_REFUSE",
+      title: "Profil suspendu",
+      message: "Votre profil aidant a été suspendu par l'administration.",
+    });
     return updated;
   },
 
