@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -14,9 +14,13 @@ import {
   Search,
   Eye,
   Download,
+  FileText,
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
 import { toast } from "sonner";
+import { useAidants } from "@/hooks/useAidants";
+import { aidantsService } from "@/services/aidants.service";
+import type { Aidant, StatutValidation } from "@/types/models";
 
 export const Route = createFileRoute("/dashboard/admin")({
   component: AdminDashboard,
@@ -30,37 +34,40 @@ function scrollTo(id: string) {
   else window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-interface Aidant {
-  id: string;
-  name: string;
-  city: string;
-  specialite: string;
-  note: number;
-  status: "À valider" | "Validé" | "Suspendu";
-}
-
-const AIDANTS_INIT: Aidant[] = [
-  { id: "A-201", name: "Salma El Amrani", city: "Casablanca", specialite: "Infirmière", note: 4.9, status: "Validé" },
-  { id: "A-202", name: "Yassine Bennis", city: "Rabat", specialite: "Aide-soignant", note: 4.8, status: "Validé" },
-  { id: "A-203", name: "Nadia Cherkaoui", city: "Marrakech", specialite: "Auxiliaire de vie", note: 0, status: "À valider" },
-  { id: "A-204", name: "Karim Idrissi", city: "Fès", specialite: "Infirmier", note: 0, status: "À valider" },
-  { id: "A-205", name: "Imane Saidi", city: "Tanger", specialite: "Aide-soignante", note: 3.2, status: "Suspendu" },
-];
+const STATUS_LABEL: Record<StatutValidation, "À valider" | "Validé" | "Suspendu"> = {
+  EN_ATTENTE: "À valider",
+  VALIDE: "Validé",
+  REFUSE: "Suspendu",
+};
 
 function AdminDashboard() {
-  const [aidants, setAidants] = useState(AIDANTS_INIT);
+  const { data: aidants, refresh } = useAidants("all");
   const [q, setQ] = useState("");
   const [profile, setProfile] = useState<Aidant | null>(null);
 
-  const set = (id: string, status: Aidant["status"]) => {
-    setAidants((a) => a.map((x) => (x.id === id ? { ...x, status } : x)));
-    toast.success(`Statut mis à jour : ${status}`);
+  const validate = async (id: string) => {
+    await aidantsService.validate(id);
+    await refresh();
+    toast.success("Aidant validé");
+  };
+  const reject = async (id: string) => {
+    const reason = typeof window !== "undefined" ? window.prompt("Motif du refus (optionnel)") ?? undefined : undefined;
+    await aidantsService.reject(id, reason);
+    await refresh();
+    toast.success("Aidant refusé / suspendu");
   };
 
   const exportCsv = () => {
     const rows = [
       ["ID", "Nom", "Ville", "Spécialité", "Note", "Statut"],
-      ...aidants.map((a) => [a.id, a.name, a.city, a.specialite, String(a.note), a.status]),
+      ...aidants.map((a) => [
+        a.id,
+        a.name,
+        a.city,
+        a.specialite ?? "",
+        String(a.noteMoyenne ?? a.rating ?? 0),
+        STATUS_LABEL[(a.statutValidation ?? "EN_ATTENTE") as StatutValidation],
+      ]),
     ];
     const csv = rows.map((r) => r.map((c) => `"${c}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -73,12 +80,17 @@ function AdminDashboard() {
     toast.success("Export CSV téléchargé");
   };
 
-  const filtered = aidants.filter(
-    (a) =>
-      a.name.toLowerCase().includes(q.toLowerCase()) ||
-      a.city.toLowerCase().includes(q.toLowerCase()) ||
-      a.specialite.toLowerCase().includes(q.toLowerCase())
+  const filtered = useMemo(
+    () =>
+      aidants.filter((a) => {
+        const hay = `${a.name} ${a.city} ${a.specialite ?? ""}`.toLowerCase();
+        return hay.includes(q.toLowerCase());
+      }),
+    [aidants, q],
   );
+
+  const pendingCount = aidants.filter((a) => (a.statutValidation ?? "EN_ATTENTE") === "EN_ATTENTE").length;
+  const validatedCount = aidants.filter((a) => a.statutValidation === "VALIDE").length;
 
   const NAV = [
     { label: "Vue d'ensemble", icon: LayoutDashboard, onClick: () => scrollTo("hero") },
@@ -113,8 +125,8 @@ function AdminDashboard() {
 
       {/* KPIs */}
       <section id="kpis" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 scroll-mt-24">
-        <StatCard icon={Users} label="Utilisateurs totaux" value="1 482" trend="+86 ce mois" />
-        <StatCard icon={UserCheck} label="Aidants validés" value="320" trend="12 en attente" />
+        <StatCard icon={Users} label="Aidants enregistrés" value={String(aidants.length)} trend={`${pendingCount} en attente`} />
+        <StatCard icon={UserCheck} label="Aidants validés" value={String(validatedCount)} trend="Visibles publiquement" />
         <StatCard icon={Activity} label="Interventions actives" value="58" trend="↑ 9% cette semaine" />
         <StatCard icon={Star} label="Note plateforme" value="4.86" trend="Stable" />
       </section>
@@ -150,68 +162,79 @@ function AdminDashboard() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border">
-              {filtered.map((a) => (
-                <tr key={a.id} className="text-foreground/90 hover:bg-background/50">
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-3">
-                      <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-gradient text-xs font-bold text-primary-foreground">
-                        {a.name
-                          .split(" ")
-                          .map((p) => p[0])
-                          .join("")
-                          .slice(0, 2)}
-                      </span>
-                      <div>
-                        <p className="font-semibold">{a.name}</p>
-                        <p className="text-xs text-muted-foreground">{a.id}</p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-muted-foreground">{a.specialite}</td>
-                  <td className="px-6 py-4 text-muted-foreground">{a.city}</td>
-                  <td className="px-6 py-4">
-                    {a.note > 0 ? (
-                      <span className="inline-flex items-center gap-1 text-primary">
-                        <Star className="h-3.5 w-3.5 fill-primary" /> {a.note}
-                      </span>
-                    ) : (
-                      <span className="text-xs text-muted-foreground">—</span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4">
-                    <StatusPill status={a.status} />
-                  </td>
-                  <td className="px-6 py-4">
-                    <div className="flex justify-end gap-2">
-                      <button
-                        onClick={() => setProfile(a)}
-                        aria-label="Voir le profil"
-                        className="grid h-9 w-9 place-items-center rounded-lg border border-border text-foreground hover:border-primary hover:text-primary"
-                      >
-                        <Eye className="h-4 w-4" />
-                      </button>
-                      {a.status !== "Validé" && (
-                        <button
-                          onClick={() => set(a.id, "Validé")}
-                          aria-label="Valider"
-                          className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary hover:bg-primary hover:text-primary-foreground"
-                        >
-                          <CheckCircle2 className="h-4 w-4" />
-                        </button>
-                      )}
-                      {a.status !== "Suspendu" && (
-                        <button
-                          onClick={() => set(a.id, "Suspendu")}
-                          aria-label="Suspendre"
-                          className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white"
-                        >
-                          <XCircle className="h-4 w-4" />
-                        </button>
-                      )}
-                    </div>
+              {filtered.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-sm text-muted-foreground">
+                    Aucun aidant enregistré pour l'instant.
                   </td>
                 </tr>
-              ))}
+              )}
+              {filtered.map((a) => {
+                const statusLabel = STATUS_LABEL[(a.statutValidation ?? "EN_ATTENTE") as StatutValidation];
+                const note = a.noteMoyenne ?? a.rating ?? 0;
+                return (
+                  <tr key={a.id} className="text-foreground/90 hover:bg-background/50">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-gradient text-xs font-bold text-primary-foreground">
+                          {a.name
+                            .split(" ")
+                            .map((p) => p[0])
+                            .join("")
+                            .slice(0, 2)}
+                        </span>
+                        <div>
+                          <p className="font-semibold">{a.name}</p>
+                          <p className="text-xs text-muted-foreground">{a.id}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-muted-foreground">{a.specialite ?? a.role}</td>
+                    <td className="px-6 py-4 text-muted-foreground">{a.city}</td>
+                    <td className="px-6 py-4">
+                      {note > 0 ? (
+                        <span className="inline-flex items-center gap-1 text-primary">
+                          <Star className="h-3.5 w-3.5 fill-primary" /> {note}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4">
+                      <StatusPill status={statusLabel} />
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-2">
+                        <button
+                          onClick={() => setProfile(a)}
+                          aria-label="Voir le profil"
+                          className="grid h-9 w-9 place-items-center rounded-lg border border-border text-foreground hover:border-primary hover:text-primary"
+                        >
+                          <Eye className="h-4 w-4" />
+                        </button>
+                        {a.statutValidation !== "VALIDE" && (
+                          <button
+                            onClick={() => validate(a.id)}
+                            aria-label="Valider"
+                            className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary hover:bg-primary hover:text-primary-foreground"
+                          >
+                            <CheckCircle2 className="h-4 w-4" />
+                          </button>
+                        )}
+                        {a.statutValidation !== "REFUSE" && (
+                          <button
+                            onClick={() => reject(a.id)}
+                            aria-label="Refuser"
+                            className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white"
+                          >
+                            <XCircle className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -304,7 +327,7 @@ function AdminDashboard() {
               </span>
               <div>
                 <h3 className="font-display text-2xl">{profile.name}</h3>
-                <p className="text-sm text-primary">{profile.specialite}</p>
+                <p className="text-sm text-primary">{profile.specialite ?? profile.role}</p>
               </div>
             </div>
             <dl className="mt-6 grid gap-3 text-sm">
@@ -317,14 +340,60 @@ function AdminDashboard() {
                 <dd>{profile.city}</dd>
               </div>
               <div className="flex justify-between border-b border-border pb-2">
-                <dt className="text-muted-foreground">Note</dt>
-                <dd>{profile.note > 0 ? `${profile.note} / 5` : "—"}</dd>
+                <dt className="text-muted-foreground">Zone</dt>
+                <dd>{profile.zoneIntervention ?? "—"}</dd>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between border-b border-border pb-2">
+                <dt className="text-muted-foreground">Disponibilité</dt>
+                <dd>{profile.disponibilite ? "Disponible" : "Indisponible"}</dd>
+              </div>
+              <div className="flex justify-between border-b border-border pb-2">
+                <dt className="text-muted-foreground">Note moyenne</dt>
+                <dd>{(profile.noteMoyenne ?? profile.rating ?? 0) > 0 ? `${profile.noteMoyenne ?? profile.rating} / 5` : "—"}</dd>
+              </div>
+              <div className="flex justify-between border-b border-border pb-2">
                 <dt className="text-muted-foreground">Statut</dt>
-                <dd><StatusPill status={profile.status} /></dd>
+                <dd><StatusPill status={STATUS_LABEL[(profile.statutValidation ?? "EN_ATTENTE") as StatutValidation]} /></dd>
               </div>
+              <div className="border-b border-border pb-2">
+                <dt className="text-muted-foreground mb-1">Documents</dt>
+                <dd className="flex flex-wrap gap-2">
+                  {profile.cinUrl ? (
+                    <a href={profile.cinUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs hover:border-primary hover:text-primary">
+                      <FileText className="h-3 w-3" /> CIN
+                    </a>
+                  ) : <span className="text-xs text-muted-foreground">CIN manquante</span>}
+                  {profile.diplomeUrl ? (
+                    <a href={profile.diplomeUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs hover:border-primary hover:text-primary">
+                      <FileText className="h-3 w-3" /> Diplôme
+                    </a>
+                  ) : <span className="text-xs text-muted-foreground">Diplôme manquant</span>}
+                </dd>
+              </div>
+              {profile.refusalReason && (
+                <div className="rounded-2xl bg-rose-500/10 p-3 text-xs text-rose-300">
+                  Motif refus : {profile.refusalReason}
+                </div>
+              )}
             </dl>
+            <div className="mt-6 flex gap-2">
+              {profile.statutValidation !== "VALIDE" && (
+                <button
+                  onClick={() => { validate(profile.id); setProfile(null); }}
+                  className="flex-1 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground hover:scale-[1.02] transition-transform"
+                >
+                  Valider
+                </button>
+              )}
+              {profile.statutValidation !== "REFUSE" && (
+                <button
+                  onClick={() => { reject(profile.id); setProfile(null); }}
+                  className="flex-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500 hover:text-white"
+                >
+                  Refuser
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
