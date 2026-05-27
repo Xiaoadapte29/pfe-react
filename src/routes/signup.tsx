@@ -397,3 +397,40 @@ function Field({
     </div>
   );
 }
+
+function FileField({
+  label,
+  value,
+  onChange,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        {label}
+      </label>
+      <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-border bg-surface px-4 py-3 text-xs text-muted-foreground hover:border-primary hover:text-primary">
+        <FileText className="h-4 w-4" />
+        <span className="flex-1 truncate">{value ? "Document chargé ✓" : "Choisir un fichier (PDF, JPG, PNG)"}</span>
+        <input
+          type="file"
+          accept="application/pdf,image/*"
+          required={required && !value}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (!f) return;
+            const reader = new FileReader();
+            reader.onload = () => onChange(typeof reader.result === "string" ? reader.result : "");
+            reader.readAsDataURL(f);
+          }}
+          className="hidden"
+        />
+      </label>
+    </div>
+  );
+}
