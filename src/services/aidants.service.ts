@@ -9,6 +9,8 @@
 import { api, USE_MOCK_API } from "./api/client";
 import type { Aidant } from "@/types/models";
 import { mockAidants, type AidantRegisterInput } from "./mock/mock-aidants";
+import { notificationsService } from "./notifications.service";
+
 
 const EVENT = "amanah:aidants";
 
