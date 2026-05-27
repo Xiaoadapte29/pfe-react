@@ -84,6 +84,8 @@ export const mockAidants = {
       statutValidation: "EN_ATTENTE",
       noteMoyenne: 0,
       zoneIntervention: input.zoneIntervention || city,
+      cinUrl: input.cinUrl,
+      diplomeUrl: input.diplomeUrl,
       createdAt: Date.now(),
     };
     // Persist description via specs tail (UI shows it back via aidants.service.get)
