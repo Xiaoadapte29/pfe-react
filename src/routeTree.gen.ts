@@ -9,38 +9,254 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SignupRouteImport } from './routes/signup'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as BookingRouteImport } from './routes/booking'
+import { Route as AidantsRouteImport } from './routes/aidants'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DashboardFamilleRouteImport } from './routes/dashboard.famille'
+import { Route as DashboardBeneficiaireRouteImport } from './routes/dashboard.beneficiaire'
+import { Route as DashboardAidantRouteImport } from './routes/dashboard.aidant'
+import { Route as DashboardAdminRouteImport } from './routes/dashboard.admin'
 
+const SignupRoute = SignupRouteImport.update({
+  id: '/signup',
+  path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookingRoute = BookingRouteImport.update({
+  id: '/booking',
+  path: '/booking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AidantsRoute = AidantsRouteImport.update({
+  id: '/aidants',
+  path: '/aidants',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardFamilleRoute = DashboardFamilleRouteImport.update({
+  id: '/dashboard/famille',
+  path: '/dashboard/famille',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardBeneficiaireRoute = DashboardBeneficiaireRouteImport.update({
+  id: '/dashboard/beneficiaire',
+  path: '/dashboard/beneficiaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardAidantRoute = DashboardAidantRouteImport.update({
+  id: '/dashboard/aidant',
+  path: '/dashboard/aidant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardAdminRoute = DashboardAdminRouteImport.update({
+  id: '/dashboard/admin',
+  path: '/dashboard/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/aidants': typeof AidantsRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/services': typeof ServicesRoute
+  '/signup': typeof SignupRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/aidant': typeof DashboardAidantRoute
+  '/dashboard/beneficiaire': typeof DashboardBeneficiaireRoute
+  '/dashboard/famille': typeof DashboardFamilleRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/aidants': typeof AidantsRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/services': typeof ServicesRoute
+  '/signup': typeof SignupRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/aidant': typeof DashboardAidantRoute
+  '/dashboard/beneficiaire': typeof DashboardBeneficiaireRoute
+  '/dashboard/famille': typeof DashboardFamilleRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/aidants': typeof AidantsRoute
+  '/booking': typeof BookingRoute
+  '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
+  '/profile': typeof ProfileRoute
+  '/services': typeof ServicesRoute
+  '/signup': typeof SignupRoute
+  '/dashboard/admin': typeof DashboardAdminRoute
+  '/dashboard/aidant': typeof DashboardAidantRoute
+  '/dashboard/beneficiaire': typeof DashboardBeneficiaireRoute
+  '/dashboard/famille': typeof DashboardFamilleRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/aidants'
+    | '/booking'
+    | '/contact'
+    | '/login'
+    | '/profile'
+    | '/services'
+    | '/signup'
+    | '/dashboard/admin'
+    | '/dashboard/aidant'
+    | '/dashboard/beneficiaire'
+    | '/dashboard/famille'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/aidants'
+    | '/booking'
+    | '/contact'
+    | '/login'
+    | '/profile'
+    | '/services'
+    | '/signup'
+    | '/dashboard/admin'
+    | '/dashboard/aidant'
+    | '/dashboard/beneficiaire'
+    | '/dashboard/famille'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/aidants'
+    | '/booking'
+    | '/contact'
+    | '/login'
+    | '/profile'
+    | '/services'
+    | '/signup'
+    | '/dashboard/admin'
+    | '/dashboard/aidant'
+    | '/dashboard/beneficiaire'
+    | '/dashboard/famille'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AidantsRoute: typeof AidantsRoute
+  BookingRoute: typeof BookingRoute
+  ContactRoute: typeof ContactRoute
+  LoginRoute: typeof LoginRoute
+  ProfileRoute: typeof ProfileRoute
+  ServicesRoute: typeof ServicesRoute
+  SignupRoute: typeof SignupRoute
+  DashboardAdminRoute: typeof DashboardAdminRoute
+  DashboardAidantRoute: typeof DashboardAidantRoute
+  DashboardBeneficiaireRoute: typeof DashboardBeneficiaireRoute
+  DashboardFamilleRoute: typeof DashboardFamilleRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/signup': {
+      id: '/signup'
+      path: '/signup'
+      fullPath: '/signup'
+      preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/booking': {
+      id: '/booking'
+      path: '/booking'
+      fullPath: '/booking'
+      preLoaderRoute: typeof BookingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aidants': {
+      id: '/aidants'
+      path: '/aidants'
+      fullPath: '/aidants'
+      preLoaderRoute: typeof AidantsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +264,51 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/famille': {
+      id: '/dashboard/famille'
+      path: '/dashboard/famille'
+      fullPath: '/dashboard/famille'
+      preLoaderRoute: typeof DashboardFamilleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/beneficiaire': {
+      id: '/dashboard/beneficiaire'
+      path: '/dashboard/beneficiaire'
+      fullPath: '/dashboard/beneficiaire'
+      preLoaderRoute: typeof DashboardBeneficiaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/aidant': {
+      id: '/dashboard/aidant'
+      path: '/dashboard/aidant'
+      fullPath: '/dashboard/aidant'
+      preLoaderRoute: typeof DashboardAidantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard/admin': {
+      id: '/dashboard/admin'
+      path: '/dashboard/admin'
+      fullPath: '/dashboard/admin'
+      preLoaderRoute: typeof DashboardAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AidantsRoute: AidantsRoute,
+  BookingRoute: BookingRoute,
+  ContactRoute: ContactRoute,
+  LoginRoute: LoginRoute,
+  ProfileRoute: ProfileRoute,
+  ServicesRoute: ServicesRoute,
+  SignupRoute: SignupRoute,
+  DashboardAdminRoute: DashboardAdminRoute,
+  DashboardAidantRoute: DashboardAidantRoute,
+  DashboardBeneficiaireRoute: DashboardBeneficiaireRoute,
+  DashboardFamilleRoute: DashboardFamilleRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

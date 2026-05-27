@@ -1,29 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { SiteHeader } from "@/components/site/SiteHeader";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { HeroSlider } from "@/components/site/HeroSlider";
+import { AboutSection } from "@/components/site/AboutSection";
+import { ServicesSection } from "@/components/site/ServicesSection";
+import { StatsSection } from "@/components/site/StatsSection";
+import { HowItWorks } from "@/components/site/HowItWorks";
+import { AidantsSection } from "@/components/site/AidantsSection";
+import { TestimonialsSection } from "@/components/site/TestimonialsSection";
+import { CTASection } from "@/components/site/CTASection";
 
 export const Route = createFileRoute("/")({
+  component: Index,
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "AMANAH — Assistance à domicile au Maroc" },
+      {
+        name: "description",
+        content:
+          "AMANAH connecte les bénéficiaires avec des aidants de proximité et permet aux familles de suivre les interventions à distance.",
+      },
     ],
   }),
-  component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background text-foreground">
+      <SiteHeader />
+      <main>
+        <HeroSlider />
+        <AboutSection />
+        <ServicesSection />
+        <StatsSection />
+        <HowItWorks />
+        <AidantsSection />
+        <TestimonialsSection />
+        <CTASection />
+      </main>
+      <SiteFooter />
     </div>
   );
 }
