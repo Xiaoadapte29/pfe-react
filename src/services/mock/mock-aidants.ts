@@ -37,6 +37,8 @@ export interface AidantRegisterInput {
   zoneIntervention?: string;
   disponibilite?: boolean;
   description?: string;
+  cinUrl?: string;
+  diplomeUrl?: string;
 }
 
 export const mockAidants = {
