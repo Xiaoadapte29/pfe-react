@@ -95,6 +95,8 @@ function SignupPage() {
             zoneIntervention,
             disponibilite,
             description,
+            cinUrl,
+            diplomeUrl,
           });
         } catch {
           // non-blocking
