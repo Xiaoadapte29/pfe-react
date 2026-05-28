@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Heart, Menu, X, Search, ArrowUpRight, LayoutDashboard, LogOut, User } from "lucide-react";
+import { Heart, Menu, X, Search, ArrowUpRight, LayoutDashboard, LogOut } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth";
+import { NotificationBell } from "./NotificationBell";
+
 
 const NAV = [
   { label: "Accueil", to: "/" },
@@ -75,6 +77,8 @@ export function SiteHeader() {
           >
             <Search className="h-4 w-4" />
           </Link>
+          <NotificationBell />
+
           {!user ? (
             <>
               <Link
