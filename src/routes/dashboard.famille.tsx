@@ -99,8 +99,26 @@ function FamilleDashboard() {
   };
 
   const rate = (id: string, n: number, aidant: string) => {
+    const b = bookings.find((x) => x.id === id);
+    if (!b || b.status !== "Terminée") {
+      toast.error("Seules les interventions terminées peuvent être notées.");
+      return;
+    }
+    if (typeof b.rating === "number") {
+      toast.info("Vous avez déjà noté cette intervention.");
+      return;
+    }
     setRatings((r) => ({ ...r, [id]: n }));
-    toast.success(`Merci d'avoir noté ${aidant} ${n}/5`);
+    void bookingsStore
+      .rate(id, n)
+      .then(() => toast.success(`Merci d'avoir noté ${aidant} ${n}/5`))
+      .catch(() => {
+        setRatings((r) => {
+          const { [id]: _, ...rest } = r;
+          return rest;
+        });
+        toast.error("Impossible d'enregistrer la note.");
+      });
   };
 
   const NAV = [
