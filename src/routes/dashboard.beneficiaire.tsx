@@ -56,13 +56,39 @@ function BeneficiaireDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.email]);
 
+  // Hydrate local rating state from persisted bookings.
+  useEffect(() => {
+    const next: Record<string, number> = {};
+    for (const b of bookings) if (typeof b.rating === "number") next[b.id] = b.rating;
+    setRatings(next);
+  }, [bookings]);
+
   const upcoming = bookings.filter((b) => b.status !== "Terminée" && b.status !== "Refusée");
   const done = bookings.filter((b) => b.status === "Terminée");
 
   const rate = (id: string, n: number, aidant: string) => {
+    const b = bookings.find((x) => x.id === id);
+    if (!b || b.status !== "Terminée") {
+      toast.error("Seules les interventions terminées peuvent être notées.");
+      return;
+    }
+    if (typeof b.rating === "number") {
+      toast.info("Vous avez déjà noté cette intervention.");
+      return;
+    }
     setRatings((r) => ({ ...r, [id]: n }));
-    toast.success(`Merci ! Vous avez noté ${aidant} ${n}/5`);
+    void bookingsStore
+      .rate(id, n)
+      .then(() => toast.success(`Merci ! Vous avez noté ${aidant} ${n}/5`))
+      .catch(() => {
+        setRatings((r) => {
+          const { [id]: _, ...rest } = r;
+          return rest;
+        });
+        toast.error("Impossible d'enregistrer la note.");
+      });
   };
+
 
   return (
     <DashboardShell nav={NAV} role="beneficiaire" title="Espace bénéficiaire">
