@@ -61,6 +61,9 @@ export const bookingsStore = {
   remove(id: string) {
     void bookingsService.remove(id);
   },
+  rate(id: string, rating: number, comment?: string) {
+    return bookingsService.rate(id, rating, comment);
+  },
 };
 
 export const useBookingsSubscription = (cb: () => void) =>
