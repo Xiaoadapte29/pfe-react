@@ -67,6 +67,12 @@ function FamilleDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.email]);
 
+  useEffect(() => {
+    const next: Record<string, number> = {};
+    for (const b of bookings) if (typeof b.rating === "number") next[b.id] = b.rating;
+    setRatings(next);
+  }, [bookings]);
+
   const stats = useMemo(() => {
     const active = bookings.filter((b) => b.status === "En cours" || b.status === "Acceptée");
     const done = bookings.filter((b) => b.status === "Terminée");
