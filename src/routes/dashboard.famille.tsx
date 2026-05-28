@@ -67,6 +67,12 @@ function FamilleDashboard() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.email]);
 
+  useEffect(() => {
+    const next: Record<string, number> = {};
+    for (const b of bookings) if (typeof b.rating === "number") next[b.id] = b.rating;
+    setRatings(next);
+  }, [bookings]);
+
   const stats = useMemo(() => {
     const active = bookings.filter((b) => b.status === "En cours" || b.status === "Acceptée");
     const done = bookings.filter((b) => b.status === "Terminée");
@@ -99,8 +105,26 @@ function FamilleDashboard() {
   };
 
   const rate = (id: string, n: number, aidant: string) => {
+    const b = bookings.find((x) => x.id === id);
+    if (!b || b.status !== "Terminée") {
+      toast.error("Seules les interventions terminées peuvent être notées.");
+      return;
+    }
+    if (typeof b.rating === "number") {
+      toast.info("Vous avez déjà noté cette intervention.");
+      return;
+    }
     setRatings((r) => ({ ...r, [id]: n }));
-    toast.success(`Merci d'avoir noté ${aidant} ${n}/5`);
+    void bookingsStore
+      .rate(id, n)
+      .then(() => toast.success(`Merci d'avoir noté ${aidant} ${n}/5`))
+      .catch(() => {
+        setRatings((r) => {
+          const { [id]: _, ...rest } = r;
+          return rest;
+        });
+        toast.error("Impossible d'enregistrer la note.");
+      });
   };
 
   const NAV = [
