@@ -382,6 +382,10 @@ function BookingDetailModal({
         </dl>
 
         <div className="mt-7">
+          <InterventionTimeline status={booking.status} />
+        </div>
+
+        <div className="mt-7">
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
             Suivi en direct
           </p>
