@@ -17,8 +17,13 @@ import {
   Play,
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
+import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
+import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
+import { VerificationBanner } from "@/components/dashboard/VerificationBanner";
 import { bookingsStore, useBookingsSubscription, type Booking } from "@/lib/bookings";
 import { useAuth } from "@/lib/auth";
+import { aidantsService } from "@/services/aidants.service";
+import type { Aidant } from "@/types/models";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/aidant")({
