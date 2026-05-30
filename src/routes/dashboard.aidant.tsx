@@ -42,6 +42,7 @@ function AidantDashboard() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [available, setAvailable] = useState(true);
+  const [aidantProfile, setAidantProfile] = useState<Aidant | null>(null);
 
   const NAV = [
     { label: "Vue d'ensemble", icon: LayoutDashboard, onClick: () => scrollTo("hero") },
@@ -49,6 +50,25 @@ function AidantDashboard() {
     { label: "Mon planning", icon: CalendarClock, onClick: () => scrollTo("planning") },
     { label: "Revenus", icon: Wallet, onClick: () => scrollTo("earnings") },
   ];
+
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    aidantsService
+      .get(user.id)
+      .then((a) => alive && setAidantProfile(a))
+      .catch(() => alive && setAidantProfile(null));
+    const unsub = aidantsService.subscribe(() => {
+      aidantsService
+        .get(user.id)
+        .then((a) => alive && setAidantProfile(a))
+        .catch(() => {});
+    });
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, [user]);
 
   // Aidant only sees bookings assigned to them.
   const refresh = () => {
