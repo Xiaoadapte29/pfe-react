@@ -17,8 +17,13 @@ import {
   Play,
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
+import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
+import { AvailabilityCalendar } from "@/components/dashboard/AvailabilityCalendar";
+import { VerificationBanner } from "@/components/dashboard/VerificationBanner";
 import { bookingsStore, useBookingsSubscription, type Booking } from "@/lib/bookings";
 import { useAuth } from "@/lib/auth";
+import { aidantsService } from "@/services/aidants.service";
+import type { Aidant } from "@/types/models";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/dashboard/aidant")({
@@ -37,6 +42,7 @@ function AidantDashboard() {
   const { user } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [available, setAvailable] = useState(true);
+  const [aidantProfile, setAidantProfile] = useState<Aidant | null>(null);
 
   const NAV = [
     { label: "Vue d'ensemble", icon: LayoutDashboard, onClick: () => scrollTo("hero") },
@@ -44,6 +50,25 @@ function AidantDashboard() {
     { label: "Mon planning", icon: CalendarClock, onClick: () => scrollTo("planning") },
     { label: "Revenus", icon: Wallet, onClick: () => scrollTo("earnings") },
   ];
+
+  useEffect(() => {
+    if (!user) return;
+    let alive = true;
+    aidantsService
+      .get(user.id)
+      .then((a) => alive && setAidantProfile(a))
+      .catch(() => alive && setAidantProfile(null));
+    const unsub = aidantsService.subscribe(() => {
+      aidantsService
+        .get(user.id)
+        .then((a) => alive && setAidantProfile(a))
+        .catch(() => {});
+    });
+    return () => {
+      alive = false;
+      unsub();
+    };
+  }, [user]);
 
   // Aidant only sees bookings assigned to them.
   const refresh = () => {
@@ -75,6 +100,14 @@ function AidantDashboard() {
 
   return (
     <DashboardShell nav={NAV} role="aidant" title="Espace aidant">
+      {aidantProfile && (
+        <div className="mb-6">
+          <VerificationBanner
+            status={aidantProfile.statutValidation ?? "EN_ATTENTE"}
+            refusalReason={aidantProfile.refusalReason}
+          />
+        </div>
+      )}
       <section id="hero" className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8 sm:p-10 scroll-mt-24">
         <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -151,6 +184,9 @@ function AidantDashboard() {
                         <span className="text-primary font-semibold">{d.price} DH</span>
                       </p>
                     </div>
+                  </div>
+                  <div className="mt-4">
+                    <InterventionTimeline status={d.status} compact />
                   </div>
                   <div className="mt-5 flex flex-wrap gap-3">
                     {d.status === "En attente" && (
@@ -241,6 +277,12 @@ function AidantDashboard() {
           </Link>
         </div>
       </section>
+
+      {user && (
+        <section className="mt-6 scroll-mt-24">
+          <AvailabilityCalendar userId={user.id} />
+        </section>
+      )}
     </DashboardShell>
   );
 }

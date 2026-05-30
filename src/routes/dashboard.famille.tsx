@@ -20,6 +20,7 @@ import {
   
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
+import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
 import { ContactDialog, type ContactMode } from "@/components/site/ContactDialog";
 import { useAuth } from "@/lib/auth";
 import {
@@ -379,6 +380,10 @@ function BookingDetailModal({
           <Row label="Total estimé" value={`${booking.price} DH`} />
           <Row label="Notes" value={booking.notes || "—"} />
         </dl>
+
+        <div className="mt-7">
+          <InterventionTimeline status={booking.status} />
+        </div>
 
         <div className="mt-7">
           <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
