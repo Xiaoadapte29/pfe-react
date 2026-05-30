@@ -185,6 +185,9 @@ function AidantDashboard() {
                       </p>
                     </div>
                   </div>
+                  <div className="mt-4">
+                    <InterventionTimeline status={d.status} compact />
+                  </div>
                   <div className="mt-5 flex flex-wrap gap-3">
                     {d.status === "En attente" && (
                       <>
