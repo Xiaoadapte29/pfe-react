@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
+import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
 import { ContactDialog, type ContactMode } from "@/components/site/ContactDialog";
 import { useAuth } from "@/lib/auth";
 import { bookingsStore, useBookingsSubscription, type Booking } from "@/lib/bookings";
