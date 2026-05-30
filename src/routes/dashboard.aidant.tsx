@@ -277,6 +277,12 @@ function AidantDashboard() {
           </Link>
         </div>
       </section>
+
+      {user && (
+        <section className="mt-6 scroll-mt-24">
+          <AvailabilityCalendar userId={user.id} />
+        </section>
+      )}
     </DashboardShell>
   );
 }
