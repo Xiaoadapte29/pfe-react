@@ -65,6 +65,8 @@ export interface SignupRequest {
   description?: string;
   notesMedicales?: string;
   relation?: string;
+  documentUrl?: string;       // CIN/passeport for famille & bénéficiaire
+  statutValidation?: "EN_ATTENTE" | "VALIDE" | "REFUSE";
 }
 
 // ----- Aidant (caregiver public profile) -----
