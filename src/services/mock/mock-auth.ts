@@ -153,6 +153,33 @@ export const mockAuth = {
     return rest;
   },
 
+  async validateUser(id: string): Promise<User> {
+    const list = read().map((u) =>
+      u.id === id ? { ...u, statutValidation: "VALIDE" as StatutValidation, refusalReason: undefined } : u,
+    );
+    write(list);
+    const u = list.find((x) => x.id === id);
+    if (!u) throw { status: 404, message: "Utilisateur introuvable" };
+    const { password: _pw, ...rest } = u;
+    // keep persisted session fresh if same user
+    const cur = readSession();
+    if (cur && cur.id === id) persistSession(rest);
+    return rest;
+  },
+
+  async rejectUser(id: string, reason?: string): Promise<User> {
+    const list = read().map((u) =>
+      u.id === id ? { ...u, statutValidation: "REFUSE" as StatutValidation, refusalReason: reason } : u,
+    );
+    write(list);
+    const u = list.find((x) => x.id === id);
+    if (!u) throw { status: 404, message: "Utilisateur introuvable" };
+    const { password: _pw, ...rest } = u;
+    const cur = readSession();
+    if (cur && cur.id === id) persistSession(rest);
+    return rest;
+  },
+
   async deleteUser(id: string): Promise<void> {
     write(read().filter((u) => u.id !== id));
   },
