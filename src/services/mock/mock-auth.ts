@@ -100,6 +100,7 @@ export const mockAuth = {
     if (users.some((x) => x.email.toLowerCase() === payload.email.toLowerCase())) {
       throw { status: 409, message: "Cet email est déjà utilisé" };
     }
+    const requiresValidation = payload.role === "famille" || payload.role === "beneficiaire";
     const u: StoredUser = {
       id: crypto.randomUUID(),
       name: payload.name,
@@ -114,6 +115,8 @@ export const mockAuth = {
       description: payload.description,
       notesMedicales: payload.notesMedicales,
       relation: payload.relation,
+      documentUrl: payload.documentUrl,
+      statutValidation: requiresValidation ? "EN_ATTENTE" : payload.statutValidation,
       createdAt: new Date().toISOString(),
     };
     write([...users, u]);
