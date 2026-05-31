@@ -1,0 +1,9 @@
+node_modules
+.output
+dist
+.git
+.lovable
+.idea
+.vscode
+*.log
+backend/target
