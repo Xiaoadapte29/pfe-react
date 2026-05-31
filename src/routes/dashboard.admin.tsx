@@ -156,7 +156,85 @@ function AdminDashboard() {
         <StatCard icon={Star} label="Note plateforme" value="4.86" trend="Stable" />
       </section>
 
+      {/* User verification (famille + bénéficiaire) */}
+      <section id="user-verification" className="mt-6 rounded-3xl border border-border bg-surface scroll-mt-24">
+        <header className="flex flex-col gap-2 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-display text-2xl text-foreground">Vérification d'identité — utilisateurs</h2>
+            <p className="text-sm text-muted-foreground">
+              Valider les pièces d'identité des familles et bénéficiaires.
+            </p>
+          </div>
+          <span className="rounded-full border border-border px-3 py-1 text-xs text-muted-foreground">
+            {users.filter((u) => u.role !== "aidant" && u.role !== "admin" && (u.statutValidation ?? "EN_ATTENTE") === "EN_ATTENTE").length} en attente
+          </span>
+        </header>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-border text-xs uppercase tracking-wider text-muted-foreground">
+              <tr>
+                <th className="px-6 py-4">Utilisateur</th>
+                <th className="px-6 py-4">Rôle</th>
+                <th className="px-6 py-4">Ville</th>
+                <th className="px-6 py-4">Statut</th>
+                <th className="px-6 py-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {users.filter((u) => u.role !== "aidant" && u.role !== "admin").length === 0 && (
+                <tr><td colSpan={5} className="px-6 py-10 text-center text-muted-foreground">Aucun utilisateur à vérifier.</td></tr>
+              )}
+              {users.filter((u) => u.role !== "aidant" && u.role !== "admin").map((u) => {
+                const sv = (u.statutValidation ?? "EN_ATTENTE") as StatutValidation;
+                const label = STATUS_LABEL[sv];
+                return (
+                  <tr key={u.id} className="text-foreground/90 hover:bg-background/50">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <span className="grid h-10 w-10 place-items-center rounded-full bg-primary-gradient text-xs font-bold text-primary-foreground">
+                          {u.name.split(" ").map((p) => p[0]).join("").slice(0, 2)}
+                        </span>
+                        <div>
+                          <p className="font-semibold">{u.name}</p>
+                          <p className="text-xs text-muted-foreground">{u.email}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-muted-foreground capitalize">{u.role}</td>
+                    <td className="px-6 py-4 text-muted-foreground">{u.city ?? "—"}</td>
+                    <td className="px-6 py-4"><StatusPill status={label} />{u.suspended && <span className="ml-2 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] uppercase text-rose-300">Suspendu</span>}</td>
+                    <td className="px-6 py-4">
+                      <div className="flex justify-end gap-2">
+                        {u.documentUrl && (
+                          <button onClick={() => setDocUser(u)} aria-label="Voir document" className="grid h-9 w-9 place-items-center rounded-lg border border-border hover:border-primary hover:text-primary">
+                            <Eye className="h-4 w-4" />
+                          </button>
+                        )}
+                        {sv !== "VALIDE" && (
+                          <button onClick={() => validateUser(u.id)} aria-label="Valider" className="grid h-9 w-9 place-items-center rounded-lg bg-primary/15 text-primary hover:bg-primary hover:text-primary-foreground">
+                            <CheckCircle2 className="h-4 w-4" />
+                          </button>
+                        )}
+                        {sv !== "REFUSE" && (
+                          <button onClick={() => rejectUser(u.id)} aria-label="Refuser" className="grid h-9 w-9 place-items-center rounded-lg bg-rose-500/15 text-rose-300 hover:bg-rose-500 hover:text-white">
+                            <XCircle className="h-4 w-4" />
+                          </button>
+                        )}
+                        <button onClick={() => toggleSuspend(u)} aria-label="Suspendre" className="rounded-lg border border-border px-3 text-xs hover:border-amber-400 hover:text-amber-300">
+                          {u.suspended ? "Réactiver" : "Suspendre"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       {/* Validation table */}
+
       <section id="validation" className="mt-6 rounded-3xl border border-border bg-surface scroll-mt-24">
         <header className="flex flex-col gap-4 border-b border-border p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
