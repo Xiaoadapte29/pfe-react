@@ -84,6 +84,7 @@ function SignupPage() {
         description: role === "aidant" ? description : undefined,
         notesMedicales: role === "beneficiaire" ? notesMedicales : undefined,
         relation: role === "famille" ? relation : undefined,
+        documentUrl: role === "famille" || role === "beneficiaire" ? cinUrl : undefined,
       });
       if (u.role === "aidant") {
         try {
