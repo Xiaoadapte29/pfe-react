@@ -58,6 +58,8 @@ function AidantsPage() {
   const [q, setQ] = useState("");
   const [onlyAvail, setOnlyAvail] = useState(false);
   const { data: registered } = useAidants("public");
+  const [reviewsFor, setReviewsFor] = useState<AidantCard | null>(null);
+
 
   const all = useMemo<AidantCard[]>(() => [...registered, ...AIDANTS], [registered]);
 
