@@ -29,6 +29,7 @@ function ProfilePage() {
     setName(user.name);
     setEmail(user.email);
     setCity(user.city ?? "");
+    setPhone(user.phone ?? "");
     setAvatarUrl(user.avatarUrl ?? "");
   }, [user, navigate]);
 
