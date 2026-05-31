@@ -69,6 +69,10 @@ function SignupPage() {
       toast.error("Spécialité et zone d'intervention requises");
       return;
     }
+    if ((role === "famille" || role === "beneficiaire") && !cinUrl) {
+      toast.error("Pièce d'identité requise pour la vérification");
+      return;
+    }
     setLoading(true);
     try {
       const u = await signup({
