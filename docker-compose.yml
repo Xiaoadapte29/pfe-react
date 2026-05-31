@@ -1,0 +1,68 @@
+version: "3.9"
+
+# AMANAH Care Connect — local stack
+#
+# Services:
+#   frontend  → TanStack Start app (React/TS)
+#   backend   → Spring Boot API (placeholder; build context = ./backend)
+#   db        → MySQL 8 (persisted in `mysql_data` volume)
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: amanah-frontend
+    environment:
+      - NODE_ENV=production
+      - VITE_USE_MOCK_API=false
+      - VITE_API_BASE_URL=http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    image: eclipse-temurin:21-jre-alpine
+    container_name: amanah-backend
+    working_dir: /app
+    # Placeholder: mounts the Spring Boot project and runs the packaged jar
+    # once it has been built locally (`cd backend && ./mvnw package`).
+    volumes:
+      - ./backend:/app
+    command: ["sh", "-c", "java -jar /app/target/amanah-care-connect-*.jar || tail -f /dev/null"]
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:mysql://db:3306/amanah?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=amanah
+      - SPRING_DATASOURCE_PASSWORD=amanah
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=update
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: amanah-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: amanah
+      MYSQL_USER: amanah
+      MYSQL_PASSWORD: amanah
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./backend/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

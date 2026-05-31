@@ -76,4 +76,37 @@ export const authService = {
       ? mockAuth.deleteUser(id)
       : api.delete<void>(`/admin/users/${id}`);
   },
+  async validateUser(id: string): Promise<User> {
+    const u = USE_MOCK_API
+      ? await mockAuth.validateUser(id)
+      : await api.post<User>(`/admin/users/${id}/validate`);
+    // Fire-and-forget notification.
+    try {
+      const { notificationsService } = await import("./notifications.service");
+      await notificationsService.push({
+        userId: id,
+        type: "SYSTEM",
+        title: "Identité vérifiée ✓",
+        message: "Votre pièce d'identité a été validée. Vous pouvez désormais utiliser AMANAH pleinement.",
+      });
+    } catch { /* ignore */ }
+    return u;
+  },
+  async rejectUser(id: string, reason?: string): Promise<User> {
+    const u = USE_MOCK_API
+      ? await mockAuth.rejectUser(id, reason)
+      : await api.post<User>(`/admin/users/${id}/reject`, { reason });
+    try {
+      const { notificationsService } = await import("./notifications.service");
+      await notificationsService.push({
+        userId: id,
+        type: "SYSTEM",
+        title: "Document refusé",
+        message: reason
+          ? `Pièce d'identité refusée : ${reason}`
+          : "Votre pièce d'identité a été refusée. Merci de soumettre un nouveau document.",
+      });
+    } catch { /* ignore */ }
+    return u;
+  },
 };

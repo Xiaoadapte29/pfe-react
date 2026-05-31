@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { useAuth } from "@/lib/auth";
 import { aidantsStore } from "@/lib/aidants";
 import { toast } from "sonner";
-import { User, Mail, MapPin, Image as ImageIcon, Save, Trash2, Lock, ShieldCheck, ArrowLeft } from "lucide-react";
+import { User, Mail, MapPin, Phone, Image as ImageIcon, Save, Trash2, Lock, ShieldCheck, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
@@ -18,6 +18,7 @@ function ProfilePage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
 
   useEffect(() => {
@@ -28,6 +29,7 @@ function ProfilePage() {
     setName(user.name);
     setEmail(user.email);
     setCity(user.city ?? "");
+    setPhone(user.phone ?? "");
     setAvatarUrl(user.avatarUrl ?? "");
   }, [user, navigate]);
 
@@ -42,7 +44,7 @@ function ProfilePage() {
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({ name, email, city, avatarUrl });
+    updateProfile({ name, email, city, phone, avatarUrl });
     if (user.role === "aidant") {
       // sync the aidant card too if registered
       const reg = aidantsStore.list().find((a) => a.id === user.id);
@@ -135,6 +137,7 @@ function ProfilePage() {
                 <Field icon={User} label="Nom complet" value={name} onChange={setName} />
                 <Field icon={Mail} label="Email" type="email" value={email} onChange={setEmail} />
                 <Field icon={MapPin} label="Ville" value={city} onChange={setCity} />
+                <Field icon={Phone} label="Téléphone" type="tel" value={phone} onChange={setPhone} />
                 <Field icon={Lock} label="Mot de passe" type="password" value="••••••••" onChange={() => {}} />
               </div>
 

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
 import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
+import { VerificationBanner } from "@/components/dashboard/VerificationBanner";
 import { ContactDialog, type ContactMode } from "@/components/site/ContactDialog";
 import { useAuth } from "@/lib/auth";
 import {
@@ -137,6 +138,11 @@ function FamilleDashboard() {
 
   return (
     <DashboardShell nav={NAV} role="famille" title="Espace famille">
+      {user?.statutValidation && (
+        <div className="mb-6">
+          <VerificationBanner status={user.statutValidation} refusalReason={user.refusalReason} />
+        </div>
+      )}
       {/* Hero */}
       <section id="hero" className="relative overflow-hidden rounded-3xl border border-border bg-primary-gradient p-8 sm:p-10 scroll-mt-24">
         <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/15 blur-3xl" />

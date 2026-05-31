@@ -69,6 +69,10 @@ function SignupPage() {
       toast.error("Spécialité et zone d'intervention requises");
       return;
     }
+    if ((role === "famille" || role === "beneficiaire") && !cinUrl) {
+      toast.error("Pièce d'identité requise pour la vérification");
+      return;
+    }
     setLoading(true);
     try {
       const u = await signup({
@@ -84,6 +88,7 @@ function SignupPage() {
         description: role === "aidant" ? description : undefined,
         notesMedicales: role === "beneficiaire" ? notesMedicales : undefined,
         relation: role === "famille" ? relation : undefined,
+        documentUrl: role === "famille" || role === "beneficiaire" ? cinUrl : undefined,
       });
       if (u.role === "aidant") {
         try {
@@ -307,6 +312,49 @@ function SignupPage() {
                     </p>
                   </div>
                 )}
+
+                {(role === "famille" || role === "beneficiaire") && (
+                  <div className="grid gap-5 sm:grid-cols-2 rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                    <div className="sm:col-span-2 text-[11px] font-semibold uppercase tracking-widest text-primary">
+                      Vérification d'identité
+                    </div>
+                    {role === "beneficiaire" && (
+                      <div className="sm:col-span-2">
+                        <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                          Notes médicales (optionnel)
+                        </label>
+                        <textarea
+                          value={notesMedicales}
+                          onChange={(e) => setNotesMedicales(e.target.value)}
+                          rows={2}
+                          placeholder="Conditions, allergies, traitements en cours..."
+                          className="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm text-foreground outline-none focus:border-primary"
+                        />
+                      </div>
+                    )}
+                    {role === "famille" && (
+                      <div className="sm:col-span-2">
+                        <label className="mb-2 block text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                          Lien avec le bénéficiaire
+                        </label>
+                        <input
+                          value={relation}
+                          onChange={(e) => setRelation(e.target.value)}
+                          placeholder="Fils, fille, conjoint..."
+                          className="w-full rounded-xl border border-border bg-surface px-4 py-3.5 text-sm text-foreground outline-none focus:border-primary"
+                        />
+                      </div>
+                    )}
+                    <div className="sm:col-span-2">
+                      <FileField label="Pièce d'identité (CIN ou passeport)" value={cinUrl} onChange={setCinUrl} required />
+                    </div>
+                    <p className="sm:col-span-2 text-[11px] text-muted-foreground">
+                      Votre compte sera <strong>en attente de vérification</strong> par l'équipe AMANAH (généralement &lt; 24h).
+                    </p>
+                  </div>
+                )}
+
+
 
 
 
