@@ -51,7 +51,24 @@ function AdminDashboard() {
   const refreshUsers = async () => {
     try { setUsers(await authService.listUsers()); } catch { /* ignore */ }
   };
-  useState(() => { void refreshUsers(); });
+  useEffect(() => { void refreshUsers(); }, []);
+
+  const validateUser = async (id: string) => {
+    await authService.validateUser(id);
+    await refreshUsers();
+    toast.success("Compte validé");
+  };
+  const rejectUser = async (id: string) => {
+    const reason = typeof window !== "undefined" ? window.prompt("Motif du refus (optionnel)") ?? undefined : undefined;
+    await authService.rejectUser(id, reason);
+    await refreshUsers();
+    toast.success("Document refusé");
+  };
+  const toggleSuspend = async (u: User) => {
+    await authService.suspendUser(u.id, !u.suspended);
+    await refreshUsers();
+    toast.success(!u.suspended ? "Compte suspendu" : "Compte réactivé");
+  };
 
   const validate = async (id: string) => {
     await aidantsService.validate(id);
