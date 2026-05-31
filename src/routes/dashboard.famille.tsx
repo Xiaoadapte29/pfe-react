@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/DashboardShell";
 import { InterventionTimeline } from "@/components/dashboard/InterventionTimeline";
+import { VerificationBanner } from "@/components/dashboard/VerificationBanner";
 import { ContactDialog, type ContactMode } from "@/components/site/ContactDialog";
 import { useAuth } from "@/lib/auth";
 import {
