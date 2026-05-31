@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { useAuth } from "@/lib/auth";
 import { aidantsStore } from "@/lib/aidants";
 import { toast } from "sonner";
-import { User, Mail, MapPin, Image as ImageIcon, Save, Trash2, Lock, ShieldCheck, ArrowLeft } from "lucide-react";
+import { User, Mail, MapPin, Phone, Image as ImageIcon, Save, Trash2, Lock, ShieldCheck, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
