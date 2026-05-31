@@ -45,6 +45,13 @@ function AdminDashboard() {
   const { data: aidants, refresh } = useAidants("all");
   const [q, setQ] = useState("");
   const [profile, setProfile] = useState<Aidant | null>(null);
+  const [users, setUsers] = useState<User[]>([]);
+  const [docUser, setDocUser] = useState<User | null>(null);
+
+  const refreshUsers = async () => {
+    try { setUsers(await authService.listUsers()); } catch { /* ignore */ }
+  };
+  useState(() => { void refreshUsers(); });
 
   const validate = async (id: string) => {
     await aidantsService.validate(id);
