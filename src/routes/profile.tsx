@@ -137,6 +137,7 @@ function ProfilePage() {
                 <Field icon={User} label="Nom complet" value={name} onChange={setName} />
                 <Field icon={Mail} label="Email" type="email" value={email} onChange={setEmail} />
                 <Field icon={MapPin} label="Ville" value={city} onChange={setCity} />
+                <Field icon={Phone} label="Téléphone" type="tel" value={phone} onChange={setPhone} />
                 <Field icon={Lock} label="Mot de passe" type="password" value="••••••••" onChange={() => {}} />
               </div>
 
