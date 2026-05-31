@@ -257,6 +257,10 @@ function AidantsPage() {
         <CTASection />
       </main>
       <SiteFooter />
+
+      {reviewsFor && (
+        <ReviewsModal aidant={reviewsFor} onClose={() => setReviewsFor(null)} />
+      )}
     </div>
   );
 }
