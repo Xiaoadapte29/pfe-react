@@ -94,6 +94,11 @@ function BeneficiaireDashboard() {
 
   return (
     <DashboardShell nav={NAV} role="beneficiaire" title="Espace bénéficiaire">
+      {user?.statutValidation && (
+        <div className="mb-6">
+          <VerificationBanner status={user.statutValidation} refusalReason={user.refusalReason} />
+        </div>
+      )}
       <section id="hero" className="relative overflow-hidden rounded-3xl border border-border bg-surface p-8 sm:p-10 scroll-mt-24">
         <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
