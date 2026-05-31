@@ -44,7 +44,7 @@ function ProfilePage() {
 
   const save = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile({ name, email, city, avatarUrl });
+    updateProfile({ name, email, city, phone, avatarUrl });
     if (user.role === "aidant") {
       // sync the aidant card too if registered
       const reg = aidantsStore.list().find((a) => a.id === user.id);
