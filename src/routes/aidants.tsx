@@ -177,14 +177,24 @@ function AidantsPage() {
                       <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                         <MapPin className="h-3.5 w-3.5" /> {a.city} · {a.exp} ans
                       </span>
-                      <Link
-                        to="/booking"
-                        search={{ aidant: a.name }}
-                        aria-label={`Réserver ${a.name}`}
-                        className="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:rotate-45"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </Link>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setReviewsFor(a)}
+                          aria-label={`Voir les avis pour ${a.name}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary"
+                        >
+                          <MessageSquare className="h-3.5 w-3.5" /> Avis
+                        </button>
+                        <Link
+                          to="/booking"
+                          search={{ aidant: a.name }}
+                          aria-label={`Réserver ${a.name}`}
+                          className="grid h-10 w-10 place-items-center rounded-full border border-border text-foreground transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground group-hover:rotate-45"
+                        >
+                          <ArrowUpRight className="h-4 w-4" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
                 </article>
