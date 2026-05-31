@@ -5,6 +5,7 @@ import type {
   AuthSession,
   LoginRequest,
   SignupRequest,
+  StatutValidation,
   User,
   RoleSlug,
 } from "@/types/models";
