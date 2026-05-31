@@ -500,6 +500,30 @@ function AdminDashboard() {
           </div>
         </div>
       )}
+      {docUser && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4 backdrop-blur-sm" onClick={() => setDocUser(null)}>
+          <div className="relative w-full max-w-lg rounded-3xl border border-border bg-surface p-6" onClick={(e) => e.stopPropagation()}>
+            <button onClick={() => setDocUser(null)} aria-label="Fermer" className="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full border border-border hover:border-primary hover:text-primary">
+              <XCircle className="h-4 w-4" />
+            </button>
+            <h3 className="font-display text-xl">Pièce d'identité — {docUser.name}</h3>
+            <p className="mt-1 text-xs text-muted-foreground capitalize">{docUser.role} · {docUser.email}</p>
+            <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-background">
+              {docUser.documentUrl?.startsWith("data:image") || docUser.documentUrl?.match(/\.(png|jpe?g|webp)$/i) ? (
+                <img src={docUser.documentUrl} alt="Pièce d'identité" className="max-h-[60vh] w-full object-contain" />
+              ) : (
+                <a href={docUser.documentUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 p-6 text-primary hover:underline">
+                  <FileText className="h-4 w-4" /> Ouvrir le document
+                </a>
+              )}
+            </div>
+            <div className="mt-5 flex gap-2">
+              <button onClick={() => { void validateUser(docUser.id); setDocUser(null); }} className="flex-1 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground">Valider</button>
+              <button onClick={() => { void rejectUser(docUser.id); setDocUser(null); }} className="flex-1 rounded-full border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs font-semibold text-rose-300 hover:bg-rose-500 hover:text-white">Refuser</button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardShell>
   );
 }
