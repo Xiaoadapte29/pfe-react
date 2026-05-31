@@ -28,6 +28,10 @@ export interface User {
   notesMedicales?: string;    // Bénéficiaire
   relation?: string;          // Famille: lien avec le bénéficiaire
   suspended?: boolean;        // Admin moderation
+  // Identity verification (famille / bénéficiaire). Aidants use the Aidant entity.
+  documentUrl?: string;       // CIN / passeport scan (data URL or signed URL)
+  statutValidation?: StatutValidation; // EN_ATTENTE / VALIDE / REFUSE
+  refusalReason?: string;
 }
 
 export interface AuthTokens {
