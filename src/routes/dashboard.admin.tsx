@@ -20,7 +20,8 @@ import { DashboardShell, StatCard, StatusPill } from "@/components/dashboard/Das
 import { toast } from "sonner";
 import { useAidants } from "@/hooks/useAidants";
 import { aidantsService } from "@/services/aidants.service";
-import type { Aidant, StatutValidation } from "@/types/models";
+import { authService } from "@/services/auth.service";
+import type { Aidant, StatutValidation, User } from "@/types/models";
 
 export const Route = createFileRoute("/dashboard/admin")({
   component: AdminDashboard,
