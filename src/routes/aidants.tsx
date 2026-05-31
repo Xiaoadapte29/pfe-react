@@ -295,3 +295,57 @@ function Select({
     </div>
   );
 }
+
+function ReviewsModal({ aidant, onClose }: { aidant: AidantCard; onClose: () => void }) {
+  const all = bookingsStore.list().filter(
+    (b) => b.aidant === aidant.name && typeof b.rating === "number",
+  );
+  const avg = all.length
+    ? Number((all.reduce((s, b) => s + (b.rating ?? 0), 0) / all.length).toFixed(1))
+    : 0;
+  return (
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background/80 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div className="relative w-full max-w-lg rounded-3xl border border-border bg-surface p-7" onClick={(e) => e.stopPropagation()}>
+        <button onClick={onClose} aria-label="Fermer" className="absolute right-5 top-5 grid h-9 w-9 place-items-center rounded-full border border-border hover:border-primary hover:text-primary">
+          <X className="h-4 w-4" />
+        </button>
+        <h3 className="font-display text-2xl">Avis sur {aidant.name}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{aidant.role} · {aidant.city}</p>
+        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border bg-background p-4">
+          <span className="font-display text-3xl text-primary">{avg || aidant.rating}</span>
+          <div className="flex flex-col">
+            <span className="inline-flex items-center gap-1 text-primary">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Star key={i} className={`h-3.5 w-3.5 ${i < Math.round(avg || aidant.rating) ? "fill-primary" : ""}`} />
+              ))}
+            </span>
+            <span className="text-xs text-muted-foreground">{all.length || aidant.reviews} avis</span>
+          </div>
+        </div>
+        <div className="mt-5 max-h-[50vh] space-y-3 overflow-y-auto">
+          {all.length === 0 && (
+            <p className="rounded-2xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+              Aucun avis pour le moment. Soyez le premier à noter cet aidant après votre intervention.
+            </p>
+          )}
+          {all.map((b) => (
+            <div key={b.id} className="rounded-2xl border border-border bg-background p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-foreground">{b.beneficiaryName}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-primary">
+                  <Star className="h-3 w-3 fill-primary" /> {b.rating}
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {b.service} · {new Date(b.createdAt).toLocaleDateString("fr-FR")}
+              </p>
+              {b.ratingComment && (
+                <p className="mt-2 text-sm text-foreground/90">"{b.ratingComment}"</p>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
