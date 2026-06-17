@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { aidantsService } from "@/services/aidants.service";
 import { useEffect, useState } from "react";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
@@ -42,20 +43,32 @@ function ProfilePage() {
     .slice(0, 2)
     .toUpperCase();
 
-  const save = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateProfile({ name, email, city, phone, avatarUrl });
-    if (user.role === "aidant") {
-      // sync the aidant card too if registered
-      const reg = aidantsStore.list().find((a) => a.id === user.id);
-      if (reg) {
-        // re-add to update
-        aidantsStore.add({ id: user.id, name, city });
-      }
-    }
-    toast.success("Profil mis à jour");
-  };
+ const save = async (e: React.FormEvent) => {
+  e.preventDefault();
 
+  updateProfile({
+    name,
+    email,
+    city,
+    phone,
+    avatarUrl,
+  });
+
+  if (user.role === "aidant") {
+    try {
+      await aidantsService.update(user.id, {
+        name,
+        city,
+        phone,
+        photoProfil: avatarUrl,
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  toast.success("Profil mis à jour");
+};
   const onPickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;

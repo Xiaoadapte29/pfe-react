@@ -93,18 +93,19 @@ function SignupPage() {
       if (u.role === "aidant") {
         try {
           await aidantsService.register({
-            id: u.id,
-            name: u.name,
-            city,
-            specialite,
-            experience,
-            phone,
-            zoneIntervention,
-            disponibilite,
-            description,
-            cinUrl,
-            diplomeUrl,
-          });
+  id: u.id,
+  name: u.name,
+  city,
+  specialite,
+  experience,
+  phone,
+  zoneIntervention,
+  disponibilite,
+  description,
+  cinUrl,
+  diplomeUrl,
+  photoProfil: u.avatarUrl || "",
+});
         } catch {
           // non-blocking
         }

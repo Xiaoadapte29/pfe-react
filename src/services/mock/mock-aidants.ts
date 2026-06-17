@@ -39,6 +39,7 @@ export interface AidantRegisterInput {
   description?: string;
   cinUrl?: string;
   diplomeUrl?: string;
+  photoProfil?: string;
 }
 
 export const mockAidants = {
@@ -77,7 +78,10 @@ export const mockAidants = {
       exp: input.experience ?? 1,
       specs: Array.from(new Set([specialite, "Quotidien"])),
       available: input.disponibilite ?? true,
-      img: POOL[Math.floor(Math.random() * POOL.length)],
+      img:
+  input.photoProfil && input.photoProfil.trim() !== ""
+    ? input.photoProfil
+    : POOL[Math.floor(Math.random() * POOL.length)],
       phone: input.phone,
       specialite,
       disponibilite: input.disponibilite ?? true,
@@ -97,18 +101,38 @@ export const mockAidants = {
     return a;
   },
   async update(id: string, patch: Partial<Aidant>): Promise<Aidant> {
-    let updated: Aidant | undefined;
-    const list = read().map((a) => {
-      if (a.id !== id) return a;
-      updated = { ...a, ...patch };
-      // keep `available` mirror of `disponibilite`
-      if (patch.disponibilite !== undefined) updated.available = patch.disponibilite;
-      return updated;
-    });
-    write(list);
-    if (!updated) throw { status: 404, message: "Aidant introuvable" };
+  let updated: Aidant | undefined;
+
+  const list = read().map((a) => {
+    if (a.id !== id) return a;
+
+    updated = {
+      ...a,
+      ...patch,
+    };
+
+    // Keep availability synced
+    if (patch.disponibilite !== undefined) {
+      updated.available = patch.disponibilite;
+    }
+
+    // IMPORTANT:
+    // If profile photo changes, update img too
+    if ((patch as any).photoProfil) {
+      updated.img = (patch as any).photoProfil;
+    }
+
     return updated;
-  },
+  });
+
+  write(list);
+
+  if (!updated) {
+    throw { status: 404, message: "Aidant introuvable" };
+  }
+
+  return updated;
+},
   async validate(id: string): Promise<Aidant> {
     return mockAidants.update(id, { statutValidation: "VALIDE" });
   },

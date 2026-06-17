@@ -2,6 +2,7 @@
 // Prefer `useAidants` hook + `aidantsService` for new code.
 
 import { aidantsService } from "@/services/aidants.service";
+
 import type { Aidant } from "@/types/models";
 
 export type RegisteredAidant = Aidant;

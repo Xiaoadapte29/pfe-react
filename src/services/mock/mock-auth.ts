@@ -1,6 +1,3 @@
-// In-memory mock auth backend used when VITE_USE_MOCK_API=true.
-// Mirrors the shape of the real Spring Boot endpoints so we can swap later.
-
 import type {
   AuthSession,
   LoginRequest,
@@ -17,6 +14,14 @@ interface StoredUser extends User {
   password: string;
 }
 
+function generateId(): string {
+  return (
+    Date.now().toString() +
+    "-" +
+    Math.random().toString(36).substring(2, 11)
+  );
+}
+
 function read(): StoredUser[] {
   if (typeof window === "undefined") return [];
   try {
@@ -25,6 +30,7 @@ function read(): StoredUser[] {
     return [];
   }
 }
+
 function write(list: StoredUser[]) {
   if (typeof window === "undefined") return;
   localStorage.setItem(USERS_KEY, JSON.stringify(list));
@@ -33,8 +39,9 @@ function write(list: StoredUser[]) {
 
 function ensureSeed() {
   const list = read();
+
   if (list.some((u) => u.role === "admin")) return;
-  // Seed a built-in admin for demos. Login: admin@amanah.ma / admin
+
   list.push({
     id: "admin-seed",
     name: "Admin AMANAH",
@@ -43,6 +50,7 @@ function ensureSeed() {
     role: "admin",
     createdAt: new Date().toISOString(),
   });
+
   write(list);
 }
 
@@ -59,8 +67,10 @@ function persistSession(user: User) {
   if (typeof window === "undefined") return;
   localStorage.setItem(SESSION_KEY, JSON.stringify(user));
 }
+
 function readSession(): User | null {
   if (typeof window === "undefined") return null;
+
   try {
     const raw = localStorage.getItem(SESSION_KEY);
     return raw ? (JSON.parse(raw) as User) : null;
@@ -72,38 +82,66 @@ function readSession(): User | null {
 export const mockAuth = {
   async login({ email, password }: LoginRequest): Promise<AuthSession> {
     ensureSeed();
+
     const users = read();
-    let u = users.find((x) => x.email.toLowerCase() === email.toLowerCase());
+
+    let u = users.find(
+      (x) => x.email.toLowerCase() === email.toLowerCase()
+    );
+
     if (!u) {
-      // Auto-provision a famille account so demos work without prior signup.
       const role: RoleSlug = "famille";
+
       u = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         name: email.split("@")[0].replace(/\./g, " "),
         email,
         password,
         role,
         createdAt: new Date().toISOString(),
       };
+
       write([...users, u]);
     } else if (u.password && u.password !== password) {
       throw { status: 401, message: "Identifiants invalides" };
     }
-    if (u.suspended) throw { status: 403, message: "Compte suspendu" };
+
+    if (u.suspended) {
+      throw { status: 403, message: "Compte suspendu" };
+    }
+
     const { password: _pw, ...user } = u;
+
     persistSession(user);
-    return { user, tokens: fakeTokens(u.id) };
+
+    return {
+      user,
+      tokens: fakeTokens(u.id),
+    };
   },
 
   async signup(payload: SignupRequest & Partial<User>): Promise<AuthSession> {
     ensureSeed();
+
     const users = read();
-    if (users.some((x) => x.email.toLowerCase() === payload.email.toLowerCase())) {
-      throw { status: 409, message: "Cet email est déjà utilisé" };
+
+    if (
+      users.some(
+        (x) => x.email.toLowerCase() === payload.email.toLowerCase()
+      )
+    ) {
+      throw {
+        status: 409,
+        message: "Cet email est déjà utilisé",
+      };
     }
-    const requiresValidation = payload.role === "famille" || payload.role === "beneficiaire";
+
+    const requiresValidation =
+      payload.role === "famille" ||
+      payload.role === "beneficiaire";
+
     const u: StoredUser = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       name: payload.name,
       email: payload.email,
       password: payload.password,
@@ -117,13 +155,22 @@ export const mockAuth = {
       notesMedicales: payload.notesMedicales,
       relation: payload.relation,
       documentUrl: payload.documentUrl,
-      statutValidation: requiresValidation ? "EN_ATTENTE" : payload.statutValidation,
+      statutValidation: requiresValidation
+        ? "EN_ATTENTE"
+        : payload.statutValidation,
       createdAt: new Date().toISOString(),
     };
+
     write([...users, u]);
+
     const { password: _pw, ...user } = u;
+
     persistSession(user);
-    return { user, tokens: fakeTokens(u.id) };
+
+    return {
+      user,
+      tokens: fakeTokens(u.id),
+    };
   },
 
   async me(): Promise<User | null> {
@@ -132,52 +179,126 @@ export const mockAuth = {
 
   async updateProfile(patch: Partial<User>): Promise<User> {
     const cur = readSession();
-    if (!cur) throw { status: 401, message: "Non authentifié" };
-    const next = { ...cur, ...patch };
+
+    if (!cur) {
+      throw {
+        status: 401,
+        message: "Non authentifié",
+      };
+    }
+
+    const next = {
+      ...cur,
+      ...patch,
+    };
+
     persistSession(next);
-    const users = read().map((u) => (u.id === cur.id ? { ...u, ...patch } : u));
+
+    const users = read().map((u) =>
+      u.id === cur.id ? { ...u, ...patch } : u
+    );
+
     write(users);
+
     return next;
   },
 
   async listUsers(): Promise<User[]> {
     ensureSeed();
+
     return read().map(({ password: _p, ...u }) => u);
   },
 
-  async suspendUser(id: string, suspended: boolean): Promise<User> {
-    const list = read().map((u) => (u.id === id ? { ...u, suspended } : u));
+  async suspendUser(
+    id: string,
+    suspended: boolean
+  ): Promise<User> {
+    const list = read().map((u) =>
+      u.id === id ? { ...u, suspended } : u
+    );
+
     write(list);
+
     const u = list.find((x) => x.id === id);
-    if (!u) throw { status: 404, message: "Utilisateur introuvable" };
+
+    if (!u) {
+      throw {
+        status: 404,
+        message: "Utilisateur introuvable",
+      };
+    }
+
     const { password: _pw, ...rest } = u;
+
     return rest;
   },
 
   async validateUser(id: string): Promise<User> {
     const list = read().map((u) =>
-      u.id === id ? { ...u, statutValidation: "VALIDE" as StatutValidation, refusalReason: undefined } : u,
+      u.id === id
+        ? {
+            ...u,
+            statutValidation: "VALIDE" as StatutValidation,
+            refusalReason: undefined,
+          }
+        : u
     );
+
     write(list);
+
     const u = list.find((x) => x.id === id);
-    if (!u) throw { status: 404, message: "Utilisateur introuvable" };
+
+    if (!u) {
+      throw {
+        status: 404,
+        message: "Utilisateur introuvable",
+      };
+    }
+
     const { password: _pw, ...rest } = u;
-    // keep persisted session fresh if same user
+
     const cur = readSession();
-    if (cur && cur.id === id) persistSession(rest);
+
+    if (cur && cur.id === id) {
+      persistSession(rest);
+    }
+
     return rest;
   },
 
-  async rejectUser(id: string, reason?: string): Promise<User> {
+  async rejectUser(
+    id: string,
+    reason?: string
+  ): Promise<User> {
     const list = read().map((u) =>
-      u.id === id ? { ...u, statutValidation: "REFUSE" as StatutValidation, refusalReason: reason } : u,
+      u.id === id
+        ? {
+            ...u,
+            statutValidation: "REFUSE" as StatutValidation,
+            refusalReason: reason,
+          }
+        : u
     );
+
     write(list);
+
     const u = list.find((x) => x.id === id);
-    if (!u) throw { status: 404, message: "Utilisateur introuvable" };
+
+    if (!u) {
+      throw {
+        status: 404,
+        message: "Utilisateur introuvable",
+      };
+    }
+
     const { password: _pw, ...rest } = u;
+
     const cur = readSession();
-    if (cur && cur.id === id) persistSession(rest);
+
+    if (cur && cur.id === id) {
+      persistSession(rest);
+    }
+
     return rest;
   },
 
@@ -186,6 +307,8 @@ export const mockAuth = {
   },
 
   async logout(): Promise<void> {
-    if (typeof window !== "undefined") localStorage.removeItem(SESSION_KEY);
+    if (typeof window !== "undefined") {
+      localStorage.removeItem(SESSION_KEY);
+    }
   },
 };

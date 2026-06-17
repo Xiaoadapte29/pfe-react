@@ -57,7 +57,13 @@ function AidantDashboard() {
     aidantsService
       .get(user.id)
       .then((a) => alive && setAidantProfile(a))
-      .catch(() => alive && setAidantProfile(null));
+      .catch(() =>
+alive &&
+setAidantProfile({
+id:user.id,
+statutValidation:"EN_ATTENTE"
+} as Aidant)
+);
     const unsub = aidantsService.subscribe(() => {
       aidantsService
         .get(user.id)

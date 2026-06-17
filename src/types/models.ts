@@ -14,7 +14,7 @@ export const slugToRole = (s: RoleSlug): Role =>
 export interface User {
   id: string;
   name: string;
-  email: string;
+  email: string;  
   role: RoleSlug;
   city?: string;
   phone?: string;
@@ -86,6 +86,7 @@ export interface Aidant {
   specs: string[];
   available: boolean;
   img: string;
+  photoProfil?: string;
   phone?: string;
   // --- UML-aligned fields ---
   specialite?: string;
